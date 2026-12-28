@@ -66,8 +66,9 @@ Other names, such as those starting with `_`, are white.
 
 ## Installation
 
-1. Copy `theme.css` and `manifest.json` into `.obsidian/themes/Pop-up Book/` inside your vault.
-2. In Obsidian, open **Settings > Appearance** and select **Pop-up Book**.
+1. Download `theme.css` and `manifest.json` from the [latest release](https://github.com/Haza/pop-up-book/releases/latest).
+2. Put them in `.obsidian/themes/Pop-up Book/` inside your vault.
+3. In Obsidian, open **Settings > Appearance** and select **Pop-up Book**.
 
 ## Good to know
 
