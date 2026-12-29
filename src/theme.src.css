@@ -9,7 +9,7 @@ Optional settings with the Style Settings plugin.
 This file is built from src/theme.src.css by src/build.py: edit the source.
 
 1. Paper and colors   2. Scenes and options   3. Light (scroll)   4. Scenery
-5. Sidebar   6. The sheet   7. Inside the note   8. Windows   9. Dark mode, reduced motion
+5. Sidebar   6. The sheet   7. Inside the note   8. Windows   9. Dark mode   10. Movement
 */
 
 /* @settings
@@ -328,7 +328,7 @@ body { timeline-scope: --note; }
 @keyframes pop-swing { from { rotate: -.7deg; } to { rotate: .7deg; } }
 
 /* 4. Scenery: six layers of paper behind the window ------------------------ */
-.app-container { background: var(--sky-1); isolation: isolate; overflow: hidden; animation: pop-sky linear both; animation-timeline: --note; }
+.app-container { background: var(--sky-1); isolation: isolate; overflow: hidden; }
 .app-container::before, .app-container::after,
 .horizontal-main-container::before, .horizontal-main-container::after,
 .workspace::before, .workspace::after { content: ""; position: absolute; pointer-events: none; z-index: -1; background: center / 100% 100% no-repeat; will-change: transform; }
@@ -336,30 +336,27 @@ body { timeline-scope: --note; }
 .horizontal-main-container { position: static; }
 .workspace { position: static; background: transparent; }
 
-.app-container::before { width: 112vh; height: 112vh; right: calc(104px - 56vh); top: 6vh; background-image: @@wheel@@; animation: pop-turn linear both; animation-timeline: --note; }
-.app-container::after { inset: 0 0 auto; height: 330px; background: @@clouds@@ center top / max(100%, 1300px) auto no-repeat; transform-origin: 50% 0; animation: pop-swing 6s ease-in-out infinite alternate; }
-.horizontal-main-container::before { inset: auto -2% -10px; height: 44vh; --sunk: 27vh; background-image: var(--pb-far); animation: pop-rise linear both; animation-timeline: --note; }
-.horizontal-main-container::after { width: 130px; height: 176px; left: 318px; top: 30vh; background-image: @@balloon@@; animation: pop-fly linear both; animation-timeline: --note; }
-.workspace::before { inset: auto -2% -10px; height: 31vh; --sunk: 21vh; background-image: var(--pb-mid); animation: pop-rise linear both; animation-timeline: --note; }
-.workspace::after { inset: auto -3% -14px; height: 15vh; --sunk: 6vh; background-image: var(--pb-waves); animation: pop-rise linear both, pop-sail 5s ease-in-out infinite alternate; animation-timeline: --note, auto; }
+.app-container::before { width: 112vh; height: 112vh; right: calc(104px - 56vh); top: 6vh; background-image: @@wheel@@; }
+.app-container::after { inset: 0 0 auto; height: 330px; background: @@clouds@@ center top / max(100%, 1300px) auto no-repeat; transform-origin: 50% 0; }
+.horizontal-main-container::before { inset: auto -2% -10px; height: 44vh; --sunk: 27vh; background-image: var(--pb-far); }
+.horizontal-main-container::after { width: 130px; height: 176px; left: 318px; top: 30vh; background-image: @@balloon@@; }
+.workspace::before { inset: auto -2% -10px; height: 31vh; --sunk: 21vh; background-image: var(--pb-mid); }
+.workspace::after { inset: auto -3% -14px; height: 15vh; --sunk: 6vh; background-image: var(--pb-waves); }
 
-.workspace-split, .workspace-tabs, .workspace-leaf, .workspace-leaf-content, .workspace-tab-container,
-.workspace-tab-header-container, .mod-root .view-content, .mod-root .view-header, .mod-left-split .view-content,
-.workspace-split.mod-root, .markdown-source-view, .markdown-reading-view, .titlebar, .workspace-sidedock-vault-profile { background: transparent !important; }
-.view-header-title-container::after, .workspace-tab-header::before, .workspace-tab-header::after { display: none !important; }
+/* Obsidian's own surfaces let the scenery through */
+body, .sidebar-toggle-button, .workspace-tabs.mod-top { --tab-container-background: transparent; --sidebar-tab-container-background: transparent; }
+.workspace-split, .workspace-split.mod-root, .workspace-tabs, .workspace-leaf-content, .workspace-tab-container, .workspace-tab-header-container,
+:is(.mod-root, .workspace-fake-target-overlay:not(.is-in-sidebar)) .workspace-tabs .workspace-leaf, .workspace-tabs .workspace-leaf,
+.workspace-split.mod-root .workspace-leaf-content .view-content, .mod-left-split .view-content, .markdown-source-view, .markdown-reading-view,
+.titlebar, .is-translucent:not(.is-fullscreen) .titlebar { background: transparent; }
+.view-header-title-container::after, .workspace-tab-header::before, .workspace-tab-header::after { display: none; }
 
 /* options for the scenery */
-.pb-time-day .app-container, .pb-time-sunset .app-container, .pb-time-night .app-container,
-.pb-time-day .app-container::before, .pb-time-sunset .app-container::before, .pb-time-night .app-container::before { animation: none; }
 .pb-time-sunset .app-container { background-color: var(--sky-2); } .pb-time-sunset .app-container::before { transform: rotate(52deg); }
 .pb-time-night .app-container { background-color: var(--sky-4); } .pb-time-night .app-container::before { transform: rotate(180deg); }
 .pb-no-sky .app-container::after, .pb-no-sky .horizontal-main-container::after { display: none; }
-.pb-still .app-container::after { animation: none; }
-.pb-still .workspace::after { animation: pop-rise linear both; animation-timeline: --note; }
 
 /* 5. Sidebar: tabs that lean, open and unfold ------------------------------ */
-/* animated on each row and not inherited: far cheaper than on the whole list */
-.nav-files-container .tree-item-self { animation: pop-light steps(14) both; animation-timeline: --note; }
 .nav-files-container { padding: 14px 18px 40vh 12px; }
 .nav-folder-title, .nav-file-title { --k: #ffffff; }
 .nav-folder-title:is([data-path^="a" i],[data-path^="f" i],[data-path^="k" i],[data-path^="p" i],[data-path^="w" i],[data-path^="1"],[data-path^="6"]) { --k: var(--tab-1); }
@@ -375,7 +372,6 @@ body { timeline-scope: --note; }
   background: linear-gradient(90deg, rgba(var(--cast), .2), transparent 13px, transparent 15px, #ffffff66 16px, transparent 40px), var(--k);
   box-shadow: calc(var(--sx) * .55) 7px 8px -3px rgba(var(--cast), .5);
   transform-origin: 0 50%; transform: perspective(800px) rotateY(var(--pb-tilt, 26deg));
-  transition: transform .5s cubic-bezier(.2, 1.5, .4, 1), box-shadow .35s;
 }
 .nav-files-container .nav-folder-title:hover { transform: perspective(520px) rotateY(8deg) translateX(5px); box-shadow: calc(var(--sx) * 1.1) 13px 14px -4px rgba(var(--cast), .5); }
 .nav-files-container .nav-folder:not(.is-collapsed) > .nav-folder-title { transform: perspective(520px) rotateY(0) translateX(4px); box-shadow: calc(var(--sx) * 1.3) 14px 16px -5px rgba(var(--cast), .55); }
@@ -385,14 +381,13 @@ body { timeline-scope: --note; }
   margin-block: 0 3px; border-radius: 2px;
   background: linear-gradient(var(--fold, 180deg), rgba(var(--cast), .13), transparent 62%), #fff;
   box-shadow: calc(var(--sx) * .4) 5px 6px -3px rgba(var(--cast), .45);
-  transition: transform .4s cubic-bezier(.2, 1.5, .4, 1), box-shadow .3s;
 }
 .nav-folder-children > .tree-item:nth-child(even) > .nav-file-title { --fold: 0deg; }
 .nav-files-container .nav-file-title:hover { transform: translateX(8px); box-shadow: calc(var(--sx) * 1) 10px 11px -4px rgba(var(--cast), .45); }
 .nav-files-container .nav-file-title.is-active {
   font-weight: 700; color: #fff; background: var(--ribbon); transform: translateX(14px);
   box-shadow: calc(var(--sx) * 1.2) 13px 14px -4px rgba(var(--cast), .6);
-  clip-path: none; border-radius: 2px 15px 15px 2px;
+  border-radius: 2px 15px 15px 2px;
 }
 .nav-files-container .nav-file-title.is-active .nav-file-tag { color: #fff; }
 .nav-files-container .nav-file-tag { color: #4d4672; background: transparent; }
@@ -401,55 +396,57 @@ body { timeline-scope: --note; }
 
 /* an opened folder unfolds like an accordion */
 @keyframes pop-unfold { from { transform: perspective(420px) rotateX(-94deg); filter: brightness(.6); } 65% { transform: perspective(420px) rotateX(13deg); filter: none; } }
-.nav-folder-children > .tree-item { transform-origin: 50% 0; animation: pop-unfold .55s cubic-bezier(.16, 1, .3, 1) backwards; }
-.nav-folder-children > .tree-item:nth-child(3) { animation-delay: .05s; }
-.nav-folder-children > .tree-item:nth-child(4) { animation-delay: .1s; }
-.nav-folder-children > .tree-item:nth-child(5) { animation-delay: .15s; }
-.nav-folder-children > .tree-item:nth-child(n+6) { animation-delay: .2s; }
+.nav-folder-children > .tree-item { transform-origin: 50% 0; }
 
 .nav-header, .workspace-sidedock-vault-profile { color: var(--ink); }
 .nav-buttons-container, .workspace-drawer-vault-switcher { background: var(--paper); border-radius: 4px; box-shadow: 0 5px 8px -4px rgba(var(--cast), .5); }
 .nav-header { padding: 10px 14px 4px; }
 .nav-buttons-container { padding: 3px; }
-.workspace-sidedock-vault-profile { border: 0; background: var(--paper) !important; width: auto; max-width: calc(100% - 24px); box-sizing: border-box; margin: 0 12px 10px; border-radius: 4px; box-shadow: 0 -2px 10px -2px rgba(var(--cast), .5); }
+.workspace-sidedock-vault-profile, body:not(.is-mobile) .workspace-split.mod-primary-split .workspace-sidedock-vault-profile { background: var(--paper); }
+.workspace-sidedock-vault-profile { border: 0; width: auto; max-width: calc(100% - 24px); box-sizing: border-box; margin: 0 12px 10px; border-radius: 4px; box-shadow: 0 -2px 10px -2px rgba(var(--cast), .5); }
 
 /* the other panels sit on a sheet of their own */
-.mod-right-split .workspace-leaf-content, .mod-left-split .workspace-leaf-content:not([data-type="file-explorer"]) { background: var(--paper) !important; border-radius: 6px; margin: 8px 12px 14px; width: calc(100% - 24px); height: calc(100% - 22px); box-shadow: 0 2px 0 var(--edge), 0 4px 0 var(--paper), 0 6px 0 var(--edge), 0 16px 20px -8px rgba(var(--cast), .55); }
+.mod-right-split .workspace-leaf-content, .mod-left-split .workspace-leaf-content:not([data-type="file-explorer"]) { background: var(--paper); border-radius: 6px; margin: 8px 12px 14px; width: calc(100% - 24px); height: calc(100% - 22px); box-shadow: 0 2px 0 var(--edge), 0 4px 0 var(--paper), 0 6px 0 var(--edge), 0 16px 20px -8px rgba(var(--cast), .55); }
 
 /* tabs of the window */
 .workspace-tab-header-container { border: 0; }
 .workspace-tab-header .workspace-tab-header-inner, .sidebar-toggle-button, .workspace-tab-header-new-tab, .workspace-tab-header-tab-list { color: var(--ink); }
-.mod-root .workspace-tab-header { background: var(--paper-3) !important; border-radius: 7px 7px 2px 2px; margin-right: 5px; box-shadow: 0 5px 7px -3px rgba(var(--cast), .45) !important; transform-origin: 50% 100%; transition: transform .4s cubic-bezier(.2, 1.5, .4, 1); }
+.mod-root .workspace-tab-header { border-radius: 7px 7px 2px 2px; margin-right: 5px; transform-origin: 50% 100%; }
 .mod-root .workspace-tab-header:not(.is-active) { transform: perspective(300px) rotateX(-22deg); }
 .mod-root .workspace-tab-header:hover { transform: none; }
-.mod-root .workspace-tab-header.is-active { background: var(--paper) !important; }
+.workspace .mod-root .workspace-tab-header-container .workspace-tab-header,
+.workspace .mod-root .workspace-tabs.mod-stacked .workspace-tab-container .workspace-tab-header { background: var(--paper-3); box-shadow: 0 5px 7px -3px rgba(var(--cast), .45); }
+.workspace .mod-root .workspace-tab-header-container .workspace-tab-header.is-active,
+.workspace .mod-root .workspace-tabs.mod-stacked .workspace-tab-container .workspace-tab-header.is-active { background: var(--paper); }
 .mod-root .workspace-tab-header.is-active .workspace-tab-header-inner-title { font-weight: 700; color: var(--ink); }
 .workspace-tab-header-inner-title { color: var(--ink); }
 .workspace .mod-root .workspace-tab-header-inner::after { display: none; }
 :is(.mod-left-split, .mod-right-split) .workspace-tab-header-container-inner, .sidebar-toggle-button .clickable-icon, .workspace-tab-header-new-tab .clickable-icon, .workspace-tab-header-tab-list .clickable-icon { background: var(--paper); border-radius: 5px; box-shadow: 0 4px 6px -3px rgba(var(--cast), .45); }
-.sidebar-toggle-button { background: transparent !important; }
+.sidebar-toggle-button { background: transparent; }
 .view-header { border: 0; }
 .view-header-left, .view-header-title-container, .view-actions { color: var(--ink); }
-.mod-root .view-header { background: var(--paper) !important; margin: 7px 12px 0; border-radius: 4px; box-shadow: 0 5px 8px -4px rgba(var(--cast), .5); z-index: 3; }
+.mod-root .workspace-leaf .workspace-leaf-content .view-header { background: var(--paper); }
+.mod-root .view-header { margin: 7px 12px 0; border-radius: 4px; box-shadow: 0 5px 8px -4px rgba(var(--cast), .5); z-index: 3; }
 .status-bar { background: var(--paper); color: var(--ink); border: 0; border-radius: 6px 0 0; box-shadow: 0 -3px 9px -2px rgba(var(--cast), .45); }
-.mod-root .workspace-leaf-content:not([data-type="markdown"], [data-type="empty"]) > .view-content { background: var(--paper) !important; margin: 12px 12px 34px; width: calc(100% - 24px); border-radius: 5px; box-shadow: 0 2px 0 var(--edge), 0 5px 0 var(--paper), 0 7px 0 var(--edge), 0 20px 22px -6px rgba(var(--cast), .55); }
-.workspace-leaf-resize-handle { border-color: transparent !important; }
+.mod-root .workspace-leaf-content:not([data-type="markdown"], [data-type="empty"]) > .view-content { background: var(--paper); margin: 12px 12px 34px; width: calc(100% - 24px); border-radius: 5px; box-shadow: 0 2px 0 var(--edge), 0 5px 0 var(--paper), 0 7px 0 var(--edge), 0 20px 22px -6px rgba(var(--cast), .55); }
+.workspace-leaf-resize-handle, .workspace-leaf-resize-handle:is(.is-active, .mobile-tap), .workspace .workspace-leaf-resize-handle:hover { border-color: transparent; }
 
 /* 6. The sheet the note is written on --------------------------------------- */
 @keyframes pop-sheet {
   from { box-shadow: 0 2px 0 var(--edge), 0 5px 0 var(--paper), 0 7px 0 var(--edge), 0 10px 0 var(--paper), 0 12px 0 var(--edge), -20px 26px 26px -4px rgba(var(--cast), .5); }
   to { box-shadow: 0 2px 0 var(--edge), 0 5px 0 var(--paper), 0 7px 0 var(--edge), 0 10px 0 var(--paper), 0 12px 0 var(--edge), 20px 26px 26px -4px rgba(var(--cast), .6); }
 }
+/* Obsidian writes these two sizes on the sheet itself, and only a keyframe can replace them: nothing moves here */
+@keyframes pop-hold { from, to { padding-bottom: 56px; min-height: 0; } }
 .mod-root .markdown-source-view.mod-cm6 .cm-scroller { padding: 34px 26px 0; }
 .mod-root .markdown-reading-view > .markdown-preview-view { padding: 34px 26px 0; }
 .mod-root .markdown-source-view.mod-cm6 .cm-sizer,
 .mod-root .markdown-reading-view > .markdown-preview-view > .markdown-preview-sizer {
-  background: var(--paper); border-radius: 5px; box-sizing: border-box; padding: 62px 46px 56px !important; position: relative;
-  margin-bottom: 46vh !important; min-height: 0 !important;
-  animation: pop-sheet steps(12) both; animation-timeline: --note;
+  background: var(--paper); border-radius: 5px; box-sizing: border-box; padding: 62px 46px 56px; position: relative;
+  margin-bottom: 46vh; min-height: 0;
 }
-.mod-root .is-readable-line-width .cm-sizer, .mod-root .is-readable-line-width > .markdown-preview-sizer { max-width: calc(var(--file-line-width) + 92px) !important; }
-.mod-root .markdown-source-view.mod-cm6 .cm-content { padding-bottom: 30px !important; }
+.mod-root .markdown-source-view.mod-cm6.is-readable-line-width .cm-sizer, .mod-root .markdown-preview-view.is-readable-line-width > .markdown-preview-sizer { max-width: calc(var(--file-line-width) + 92px); }
+.mod-root .markdown-source-view.mod-cm6 .cm-sizer > .cm-contentContainer > .cm-content { padding-bottom: 30px; }
 .mod-root .cm-sizer::before, .mod-root .markdown-reading-view > .markdown-preview-view > .markdown-preview-sizer::before {
   content: ""; position: absolute; inset: -7px -8px auto; height: 54px; background: var(--pb-garland) 0 0 / 360px 54px repeat-x; pointer-events: none; z-index: 1;
 }
@@ -457,8 +454,8 @@ body { timeline-scope: --note; }
 /* 7. Inside the note --------------------------------------------------------- */
 .markdown-rendered h1, .HyperMD-header-1, .inline-title { letter-spacing: -.02em; text-wrap: balance; }
 .markdown-rendered h2, .cm-s-obsidian .cm-line.HyperMD-header-2 { --r: var(--ribbon); position: relative; color: #fff; background: var(--r); }
-.markdown-rendered h2 { margin: 3.6em -40px 1em; padding: 11px 270px 13px 40px; min-height: 52px; border-radius: 3px; box-shadow: 0 14px 14px -9px rgba(var(--cast), .65); transform-origin: 50% 100%; }
-.markdown-rendered h2::before { content: ""; position: absolute; left: 10px; right: 10px; top: 100%; height: 9px; background: linear-gradient(90deg, var(--ribbon-fold) 0 30px, transparent 0 calc(100% - 30px), var(--ribbon-fold) 0); clip-path: polygon(0 0, 30px 0, 30px 100%, 0 0, 100% 0, calc(100% - 30px) 100%, calc(100% - 30px) 0); z-index: -1; }
+.markdown-rendered h2 { margin: 3.6em -40px 1em; padding: 11px clamp(40px, 100% - 360px, 270px) 13px 40px; min-height: 52px; border-radius: 3px; box-shadow: 0 14px 14px -9px rgba(var(--cast), .65); transform-origin: 50% 100%; }
+.markdown-rendered h2::before { content: ""; position: absolute; left: 10px; right: 10px; top: 100%; height: 9px; background: linear-gradient(to top right, transparent 50%, var(--ribbon-fold) 50%) left / 30px 100% no-repeat, linear-gradient(to top left, transparent 50%, var(--ribbon-fold) 50%) right / 30px 100% no-repeat; z-index: -1; }
 .markdown-rendered h2::after, .cm-line.HyperMD-header-2::after { content: ""; position: absolute; right: 18px; bottom: calc(100% - 9px); width: 218px; height: 84px; background: var(--pb-village) center bottom / contain no-repeat; pointer-events: none; transform-origin: 50% 100%; }
 .cm-s-obsidian .cm-line.HyperMD-header-2 { padding: 96px 0 11px; background: none; isolation: isolate; }
 .cm-s-obsidian .cm-line.HyperMD-header-2::before { content: ""; position: absolute; inset: 84px -40px 0; z-index: -1; background: var(--r); border-radius: 3px; box-shadow: 0 14px 14px -9px rgba(var(--cast), .65); }
@@ -488,11 +485,7 @@ body { timeline-scope: --note; }
 @keyframes pop-ribbon { from { transform: perspective(800px) rotateX(-92deg); } 62% { transform: perspective(800px) rotateX(16deg); } to { transform: perspective(800px) rotateX(0); } }
 @keyframes pop-stand { 0%, 25% { transform: perspective(500px) rotateX(-96deg); } 75% { transform: perspective(500px) rotateX(20deg); } to { transform: perspective(500px) rotateX(0); } }
 @keyframes pop-card { from { transform: perspective(900px) rotateX(58deg) translateY(24px); } 70% { transform: perspective(900px) rotateX(-6deg); } to { transform: perspective(900px) rotateX(0); } }
-.mod-root .markdown-reading-view :is(h2, h3) { animation: pop-ribbon linear both; animation-timeline: view(); animation-range: entry 0% cover 26%; }
-.mod-root .markdown-reading-view :is(h2, h3)::after, .mod-root .cm-line:is(.HyperMD-header-2, .HyperMD-header-3)::after { animation: pop-stand linear both; animation-timeline: view(); animation-range: entry 0% cover 34%; }
-.mod-root .markdown-reading-view :is(.callout, pre, .internal-embed, table) { animation: pop-card linear both; animation-timeline: view(); animation-range: entry 0% cover 24%; transform-origin: 50% 0; }
-/* Obsidian watches its own node-inserted animation to draw callout icons and embeds: keep it next to ours */
-.mod-root .markdown-reading-view :is(.callout, pre, .internal-embed, table).node-insert-event { animation: pop-card linear both, node-inserted .01s; animation-timeline: view(), auto; animation-range: entry 0% cover 24%, normal; }
+.mod-root .markdown-reading-view :is(.callout, pre, .internal-embed, table) { transform-origin: 50% 0; }
 
 .callout { --cc: #ffe27a; --cd: #c98f00; --callout-title-color: #1b1140; color: var(--ink); position: relative; overflow: visible; mix-blend-mode: normal; border: 0; border-radius: 3px; padding: 16px 20px 18px; background: linear-gradient(#ffffff59, transparent 46px, rgba(var(--cast), .1) 47px, transparent 60px), linear-gradient(315deg, transparent 20px, var(--cc) 20.5px); filter: drop-shadow(0 9px 7px rgba(var(--cast), .38)); }
 .callout::after { content: ""; position: absolute; right: 0; bottom: 0; border: 14.2px solid; border-color: var(--cd) transparent transparent var(--cd); pointer-events: none; }
@@ -509,26 +502,26 @@ body { timeline-scope: --note; }
 .markdown-rendered blockquote { background: var(--paper-2); padding: 14px 22px; border-radius: 18px 18px 18px 2px; font-style: italic; box-shadow: 0 7px 9px -5px rgba(var(--cast), .45); }
 .markdown-rendered hr, .cm-line.hr hr { border: 0; height: 54px; background: var(--pb-garland) center / 360px 54px repeat-x; }
 .tag, .cm-s-obsidian span.cm-hashtag { font-weight: 700; }
-a.tag { border-radius: 3px 12px 12px 3px; padding: 3px 12px 4px 9px; box-shadow: 0 4px 5px -3px rgba(var(--cast), .5); display: inline-block; transition: transform .3s cubic-bezier(.2, 1.5, .4, 1); }
+a.tag { border-radius: 3px 12px 12px 3px; padding: 3px 12px 4px 9px; box-shadow: 0 4px 5px -3px rgba(var(--cast), .5); display: inline-block; }
 a.tag:hover { transform: rotate(-3deg) translateY(-2px); }
 .markdown-rendered mark, .cm-s-obsidian span.cm-highlight { color: #1b1140; padding: .05em .2em; border-radius: 2px; }
 .markdown-rendered pre { border: 0; border-radius: 3px; background: linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 22px 22px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 22px 22px, var(--paper-2); box-shadow: 0 9px 12px -6px rgba(var(--cast), .5); }
 body { --grid: #2447d61c; }
-:is(.markdown-rendered img:not(.emoji), .markdown-source-view.mod-cm6 .image-embed img) { background: #fff; padding: 9px 9px 26px; border-radius: 2px; box-shadow: 0 12px 16px -7px rgba(var(--cast), .6); transform: rotate(-1.2deg); transition: transform .45s cubic-bezier(.2, 1.5, .4, 1); }
+:is(.markdown-rendered img:not(.emoji), .markdown-source-view.mod-cm6 .image-embed img) { background: #fff; padding: 9px 9px 26px; border-radius: 2px; box-shadow: 0 12px 16px -7px rgba(var(--cast), .6); transform: rotate(-1.2deg); }
 .markdown-rendered img:not(.emoji):hover { transform: rotate(0) scale(1.015); }
 .markdown-rendered table { box-shadow: 0 9px 12px -7px rgba(var(--cast), .5); background: var(--paper); }
-.markdown-rendered thead th { color: #1b1140 !important; }
+.markdown-rendered thead th { color: #1b1140; }
 .markdown-rendered td { font-variant-numeric: tabular-nums; }
 input[type="checkbox"] { border-width: 2px; }
 @keyframes pop-flip { from { transform: perspective(120px) rotateY(180deg); } }
-input[type="checkbox"]:checked { background: var(--checkbox-color) @@check@@ center / 82% no-repeat; border-color: var(--checkbox-color); animation: pop-flip .5s cubic-bezier(.2, 1.5, .4, 1); }
+input[type="checkbox"]:checked { background: var(--checkbox-color) @@check@@ center / 82% no-repeat; border-color: var(--checkbox-color); }
 input[type="checkbox"]:checked::after { display: none; }
 .metadata-container { background: var(--paper-2); border: 0; border-radius: 4px; padding: 12px 16px; box-shadow: 0 6px 9px -5px rgba(var(--cast), .45); margin-bottom: 28px; }
 .multi-select-pill { border-radius: 3px 12px 12px 3px; }
 
 /* 8. Windows and menus open like a card -------------------------------------- */
 @keyframes pop-open { from { transform: perspective(900px) rotateX(-82deg); } 65% { transform: perspective(900px) rotateX(9deg); } to { transform: perspective(900px) rotateX(0); } }
-.prompt, .modal, .menu, .popover.hover-popover { border: 0; border-radius: 6px; box-shadow: 0 2px 0 var(--edge), 0 5px 0 var(--paper), 0 7px 0 var(--edge), 0 30px 40px -8px rgba(var(--cast), .7); transform-origin: 50% 0; animation: pop-open .45s cubic-bezier(.16, 1, .3, 1); }
+.prompt, .modal, .menu, .popover.hover-popover { border: 0; border-radius: 6px; box-shadow: 0 2px 0 var(--edge), 0 5px 0 var(--paper), 0 7px 0 var(--edge), 0 30px 40px -8px rgba(var(--cast), .7); transform-origin: 50% 0; }
 .suggestion-item.is-selected { background: #ffe27a; color: #1b1140; }
 .menu .menu-item.selected { background: #ffe27a; color: #1b1140; }
 button.mod-cta { box-shadow: 0 5px 7px -3px rgba(var(--cast), .6); }
@@ -551,9 +544,41 @@ button.mod-cta { box-shadow: 0 5px 7px -3px rgba(var(--cast), .6); }
 .theme-dark .nav-files-container .nav-file-tag { color: #c9c1ea; }
 .theme-dark .app-container::before, .theme-dark .app-container::after, .theme-dark :is(.horizontal-main-container, .workspace)::before, .theme-dark :is(.horizontal-main-container, .workspace)::after { filter: brightness(.72) saturate(.95); }
 
+/* 10. Movement: only when the system does not ask for less ------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .app-container { animation: pop-sky linear both; animation-timeline: --note; }
+  .app-container::before { animation: pop-turn linear both; animation-timeline: --note; }
+  .app-container::after { animation: pop-swing 6s ease-in-out infinite alternate; }
+  .horizontal-main-container::before { animation: pop-rise linear both; animation-timeline: --note; }
+  .horizontal-main-container::after { animation: pop-fly linear both; animation-timeline: --note; }
+  .workspace::before { animation: pop-rise linear both; animation-timeline: --note; }
+  .workspace::after { animation: pop-rise linear both, pop-sail 5s ease-in-out infinite alternate; animation-timeline: --note, auto; }
+  .pb-time-day .app-container, .pb-time-sunset .app-container, .pb-time-night .app-container, .pb-time-day .app-container::before, .pb-time-sunset .app-container::before, .pb-time-night .app-container::before { animation: none; }
+  .pb-still .app-container::after { animation: none; }
+  .pb-still .workspace::after { animation: pop-rise linear both; animation-timeline: --note; }
+  /* animated on each row and not inherited: far cheaper than on the whole list */
+  .nav-files-container .tree-item-self { animation: pop-light steps(14) both; animation-timeline: --note; }
+  .nav-files-container .nav-folder-title { transition: transform .5s cubic-bezier(.2, 1.5, .4, 1), box-shadow .35s; }
+  .nav-files-container .nav-file-title { transition: transform .4s cubic-bezier(.2, 1.5, .4, 1), box-shadow .3s; }
+  .nav-folder-children > .tree-item { animation: pop-unfold .55s cubic-bezier(.16, 1, .3, 1) backwards; }
+  .nav-folder-children > .tree-item:nth-child(3) { animation-delay: .05s; }
+  .nav-folder-children > .tree-item:nth-child(4) { animation-delay: .1s; }
+  .nav-folder-children > .tree-item:nth-child(5) { animation-delay: .15s; }
+  .nav-folder-children > .tree-item:nth-child(n+6) { animation-delay: .2s; }
+  .mod-root .workspace-tab-header { transition: transform .4s cubic-bezier(.2, 1.5, .4, 1); }
+  .mod-root .markdown-source-view.mod-cm6 .cm-sizer, .mod-root .markdown-reading-view > .markdown-preview-view > .markdown-preview-sizer { animation: pop-sheet steps(12) both, pop-hold 1ms both; animation-timeline: --note, auto; }
+  .mod-root .markdown-reading-view :is(h2, h3) { animation: pop-ribbon linear both; animation-timeline: view(); animation-range: entry 0% cover 26%; }
+  .mod-root .markdown-reading-view :is(h2, h3)::after, .mod-root .cm-line:is(.HyperMD-header-2, .HyperMD-header-3)::after { animation: pop-stand linear both; animation-timeline: view(); animation-range: entry 0% cover 34%; }
+  .mod-root .markdown-reading-view :is(.callout, pre, .internal-embed, table) { animation: pop-card linear both; animation-timeline: view(); animation-range: entry 0% cover 24%; }
+  /* Obsidian watches its own node-inserted animation to draw callout icons and embeds: keep it next to ours */
+  .mod-root .markdown-reading-view :is(.callout, pre, .internal-embed, table).node-insert-event { animation: pop-card linear both, node-inserted .01s; animation-timeline: view(), auto; animation-range: entry 0% cover 24%, normal; }
+  a.tag { transition: transform .3s cubic-bezier(.2, 1.5, .4, 1); }
+  :is(.markdown-rendered img:not(.emoji), .markdown-source-view.mod-cm6 .image-embed img) { transition: transform .45s cubic-bezier(.2, 1.5, .4, 1); }
+  input[type="checkbox"]:checked { animation: pop-flip .5s cubic-bezier(.2, 1.5, .4, 1); }
+  .prompt, .modal, .menu, .popover.hover-popover { animation: pop-open .45s cubic-bezier(.16, 1, .3, 1); }
+}
 @media (prefers-reduced-motion: reduce) {
-  *:not(.node-insert-event), ::before, ::after { animation: none !important; transition: none !important; }
-  .node-insert-event { animation: node-inserted .01s !important; }
+  .mod-root .markdown-reading-view > .markdown-preview-view > .markdown-preview-sizer { animation: pop-hold 1ms both; }
   .workspace::before { translate: 0 12vh; } .horizontal-main-container::before { translate: 0 16vh; }
 }
 @media print { .app-container::before, .app-container::after, .workspace::before, .workspace::after, .horizontal-main-container::before, .horizontal-main-container::after { display: none; } }

@@ -4,18 +4,29 @@
 The paper scenery is drawn here as SVG and placed inline in the CSS, so the theme
 loads nothing from outside. Run it without arguments to update ../theme.css.
 """
-import math, os, re, sys, urllib.parse
+import math, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 INK = '#1b1140'
 S = 'filter="url(#s)"'  # every piece of paper drops a shadow
 
 
+def share(body):
+    """A drawing used more than once in a picture is written once, then reused."""
+    group = re.compile(r'<g filter="url\(#s\)" (transform="[^"]*")>((?:(?!</?g).)*)</g>')
+    seen = [m[2] for m in group.finditer(body)]
+    ids = {b: f'd{i}' for i, b in enumerate(b for b in dict.fromkeys(seen) if seen.count(b) > 1)}
+    body = group.sub(lambda m: f'<use href="#{ids[m[2]]}" {S} {m[1]}/>' if m[2] in ids else m[0], body)
+    return ''.join(f'<g id="{i}">{b}</g>' for b, i in ids.items()), body
+
+
 def svg(w, h, body, dx=0, dy=-5, blur=5, op=.38, stretch=False):
     f = f'<filter id="s" x="-20%" y="-30%" width="140%" height="160%"><feDropShadow dx="{dx}" dy="{dy}" stdDeviation="{blur}" flood-color="#0b1c50" flood-opacity="{op}"/></filter>'
     extra = ' preserveAspectRatio="none"' if stretch else ''
-    s = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}"{extra}><defs>{f}</defs>{body}</svg>'
-    return 'url("data:image/svg+xml,' + urllib.parse.quote(s, safe=" =:/;,()").replace("'", '%27') + '")'
+    shared, body = share(body)
+    s = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}"{extra}><defs>{f}{shared}</defs>{body}</svg>'
+    # inside url("..."), only these characters need care
+    return 'url("data:image/svg+xml,' + s.replace('"', "'").replace('%', '%25').replace('#', '%23') + '")'
 
 
 def at(x, y, k, body):
@@ -50,7 +61,8 @@ def tower(c, d, h=110, w=40, win='#ffe27a', spire=False):
     a = w / 2
     b = f'<path fill="{c}" d="M{-a} 0V{-h}H{a}V0z"/><path fill="{d}" d="M{a*.4} 0V{-h}H{a}V0z"/>'
     b += f'<path fill="{d}" d="M-3 {-h}L0 {-h-26} 3 {-h}z"/>' if spire else ''
-    return b + ''.join(f'<path fill="{win}" d="M{x} {-y}h7v9h-7z"/>' for i, y in enumerate(range(18, h - 8, 17)) for j, x in enumerate((-a + 6, -a + 18)) if (i * 2 + j) % 5)
+    lit = ''.join(f'M{x:g} {-y}h7v9h-7z' for i, y in enumerate(range(18, h - 8, 17)) for j, x in enumerate((-a + 6, -a + 18)) if (i * 2 + j) % 5)
+    return b + f'<path fill="{win}" d="{lit}"/>'
 
 
 def penguin():
