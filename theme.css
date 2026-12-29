@@ -373,7 +373,7 @@ body, .sidebar-toggle-button, .workspace-tabs.mod-top { --tab-container-backgrou
 .workspace-split, .workspace-split.mod-root, .workspace-tabs, .workspace-leaf-content, .workspace-tab-container, .workspace-tab-header-container,
 :is(.mod-root, .workspace-fake-target-overlay:not(.is-in-sidebar)) .workspace-tabs .workspace-leaf, .workspace-tabs .workspace-leaf,
 .workspace-split.mod-root .workspace-leaf-content .view-content, .mod-left-split .view-content, .markdown-source-view, .markdown-reading-view,
-.titlebar, .is-translucent:not(.is-fullscreen) .titlebar { background: transparent; }
+.titlebar, .is-translucent:not(.is-fullscreen) .titlebar, .is-mobile .workspace > .mod-root { background: transparent; }
 .view-header-title-container::after, .workspace-tab-header::before, .workspace-tab-header::after { display: none; }
 
 /* options for the scenery */
@@ -460,6 +460,8 @@ body, .sidebar-toggle-button, .workspace-tabs.mod-top { --tab-container-backgrou
 .view-header-left, .view-header-title-container, .view-actions { color: var(--ink); }
 .mod-root .workspace-leaf .workspace-leaf-content .view-header { background: var(--paper); }
 .mod-root .view-header { margin: 7px 12px 0; border-radius: 4px; box-shadow: 0 5px 8px -4px rgba(var(--cast), .5); z-index: 3; }
+/* phones: the header is only a row of floating buttons */
+.is-phone .mod-root .workspace-leaf .workspace-leaf-content .view-header { background: transparent; box-shadow: none; margin-inline: 0; }
 .status-bar { background: var(--paper); color: var(--ink); border: 0; border-radius: 6px 0 0; box-shadow: 0 -3px 9px -2px rgba(var(--cast), .45); }
 .mod-root .workspace-leaf-content:not([data-type="markdown"], [data-type="empty"]) > .view-content { background: var(--paper); margin: 12px 12px 34px; width: calc(100% - 24px); border-radius: 5px; box-shadow: 0 2px 0 var(--edge), 0 5px 0 var(--paper), 0 7px 0 var(--edge), 0 20px 22px -6px rgba(var(--cast), .55); }
 .workspace-leaf-resize-handle, .workspace-leaf-resize-handle:is(.is-active, .mobile-tap), .workspace .workspace-leaf-resize-handle:hover { border-color: transparent; }
