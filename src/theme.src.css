@@ -392,6 +392,14 @@ body, .sidebar-toggle-button, .workspace-tabs.mod-top { --tab-container-backgrou
 .nav-files-container .nav-file-title.is-active .nav-file-tag { color: #fff; }
 .nav-files-container .nav-file-tag { color: #4d4672; background: transparent; }
 .nav-folder-title .collapse-icon svg.svg-icon { color: #1b1140; stroke: #1b1140; }
+/* Obsidian repaints a row under the mouse with these variables: give it the paper of the row */
+.nav-files-container .tree-item-self {
+  --nav-item-background-hover: var(--row); --nav-item-background-active: var(--row); --nav-item-background-selected: var(--row);
+  --nav-item-color-hover: var(--row-ink, #1b1140); --nav-item-color-active: var(--row-ink, #1b1140); --nav-item-color-selected: var(--row-ink, #1b1140);
+}
+.nav-files-container .nav-folder-title { --row: var(--k); --nav-item-weight-hover: 700; --nav-item-weight-active: 700; }
+.nav-files-container .nav-file-title { --row: #fff; }
+.nav-files-container .nav-file-title.is-active { --row: var(--ribbon); --row-ink: #fff; --nav-item-weight-hover: 700; --nav-item-weight-active: 700; }
 .nav-files-container .is-selected:not(.is-active) { outline: 2px solid var(--ribbon); }
 
 /* an opened folder unfolds like an accordion */
@@ -540,7 +548,7 @@ button.mod-cta { box-shadow: 0 5px 7px -3px rgba(var(--cast), .6); }
   --sky-1: color-mix(in srgb, var(--day-1) 34%, #1a1264); --sky-mid: color-mix(in srgb, var(--day-2) 38%, #1f1460); --sky-2: color-mix(in srgb, var(--day-3) 40%, #2a1258); --sky-3: color-mix(in srgb, var(--day-4) 45%, #140c40); --sky-4: color-mix(in srgb, var(--day-5) 40%, #0a0828);
   --grid: #ffffff12;
 }
-.theme-dark .nav-files-container .nav-file-title:not(.is-active) { background: linear-gradient(var(--fold, 180deg), rgba(var(--cast), .35), transparent 62%), #3a2f7d; color: #f4f0ff; }
+.theme-dark .nav-files-container .nav-file-title:not(.is-active) { --row: #3a2f7d; --row-ink: #f4f0ff; background: linear-gradient(var(--fold, 180deg), rgba(var(--cast), .35), transparent 62%), #3a2f7d; color: #f4f0ff; }
 .theme-dark .nav-files-container .nav-file-tag { color: #c9c1ea; }
 .theme-dark .app-container::before, .theme-dark .app-container::after, .theme-dark :is(.horizontal-main-container, .workspace)::before, .theme-dark :is(.horizontal-main-container, .workspace)::after { filter: brightness(.72) saturate(.95); }
 
